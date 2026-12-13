@@ -547,33 +547,7 @@ function renderDonationMethods(){
   document.getElementById('donateBtnText').textContent = 'Donate via ' + selectedMethod.name;
 }
 function selectPaymentMethod(id){
-  selectedMethod = getPaymentMethods().find(m => m.id === id);
-  renderDonationMethods();
-}
-function goToPayment(){
-  if(!selectedMethod) return alert('Please select a payment method');
-  window.open(selectedMethod.link, '_blank');
-}
-function openDonation(){
-  renderDonationMethods();
-  const m = document.getElementById('donationModal');
-  m.classList.remove('hidden'); m.classList.add('flex');
-}
-function closeDonation(){
-  const m = document.getElementById('donationModal');
-  m.classList.add('hidden'); m.classList.remove('flex');
-}
-document.querySelectorAll('.cause-btn').forEach(b=>{
-  b.onclick = ()=>{
-    selectedCause = b.dataset.cause;
-    document.querySelectorAll('.cause-btn').forEach(x=>{x.classList.remove('border-primary-500','bg-primary-50'); x.classList.add('border-gray-200')});
-    b.classList.add('border-primary-500','bg-primary-50'); b.classList.remove('border-gray-200');
-  };
-});
-document.getElementById('donationModal')?.addEventListener('click', e=>{
-  if(e.target.id === 'donationModal') closeDonation();
-});
-</script>
+
 <!-- ======= MAIN WEBSITE ======= -->
 <div id="mainSite">
 
