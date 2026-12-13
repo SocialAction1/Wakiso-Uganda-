@@ -133,6 +133,26 @@
     #donationModal { display:none; }
     #donationModal.open { display:flex; }
 
+    /* Section highlight strip */
+    .section-strip { width:48px; height:4px; border-radius:2px; }
+
+    /* Stats counter animation */
+    @keyframes countUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .stat-animated { animation:countUp 0.6s ease forwards; }
+
+    /* Image aspect box */
+    .aspect-video-box { aspect-ratio:16/9; }
+    .aspect-square-box { aspect-ratio:1/1; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<!-- Skip to main content (accessibility) -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Reading Progress Bar -->
+<div id="readingProgress" role="progressbar" aria-label="Reading progress"></div>
+
     /* Hidden tap zone */
     #tapZone { position:fixed; top:0; left:0; width:60px; height:60px; z-index:9998; cursor:default; -webkit-tap-highlight-color:transparent; }
 
