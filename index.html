@@ -177,26 +177,6 @@
     /* Progress bar */
     #readingProgress { position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,#22c55e,#fbbf24); z-index:9999; width:0%; transition:width 0.1s linear; }
 
-    /* Section highlight strip */
-    .section-strip { width:48px; height:4px; border-radius:2px; }
-
-    /* Stats counter animation */
-    @keyframes countUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-    .stat-animated { animation:countUp 0.6s ease forwards; }
-
-    /* Image aspect box */
-    .aspect-video-box { aspect-ratio:16/9; }
-    .aspect-square-box { aspect-ratio:1/1; }
-  </style>
-</head>
-<body class="bg-gray-50 text-gray-800">
-
-<!-- Skip to main content (accessibility) -->
-<a href="#main-content" class="skip-link">Skip to main content</a>
-
-<!-- Reading Progress Bar -->
-<div id="readingProgress" role="progressbar" aria-label="Reading progress"></div>
-
 <!-- ======= HIDDEN TAP ZONE (top-left, 5 taps) ======= -->
 <div id="tapZone" aria-hidden="true"></div>
 
