@@ -475,76 +475,7 @@
   </div>
 </div>
 
-<!-- ======= ADMIN PANEL - PAYMENT METHODS - WHOLE CODE ======= -->
-<div class="bg-white rounded-2xl shadow p-6 mb-6">
-  <h3 class="text-lg font-bold mb-1">Payment Methods</h3>
-  <p class="text-sm text-gray-500 mb-4">Type Name + Link here. It updates the Donate modal instantly.</p>
 
-  <label class="text-xs font-bold text-gray-600">Payment Method Name</label>
-  <input id="pmName" type="text" placeholder="e.g. PayPal, MTN MoMo, Airtel Money, Stripe" class="w-full border rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary-500 mb-2">
-
-  <label class="text-xs font-bold text-gray-600">Payment Link</label>
-  <input id="pmLink" type="url" placeholder="Paste payment link e.g. https://www.paypal.com/..." class="w-full border rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary-500 mb-3">
-
-  <button onclick="addPaymentMethod()" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm w-full">+ Add Payment Method</button>
-
-  <div id="adminPaymentList" class="space-y-2 mt-4"></div>
-</div>
-
-<script>
-function getAdminMethods(){
-  try{
-    const s = localStorage.getItem('sau_payment_methods');
-    if(s) return JSON.parse(s);
-  }catch(e){}
-  return [
-    { id: 1, name: 'PayPal', link: 'https://www.paypal.com/ncp/payment/TS5LCGP5C9F6W', active: true },
-    { id: 2, name: 'Stripe - Card Payment', link: 'https://buy.stripe.com/8x214o2awd8l8ym7PhfjG00', active: true }
-  ];
-}
-function saveAdminMethods(m){ localStorage.setItem('sau_payment_methods', JSON.stringify(m)); }
-function renderAdminPaymentMethods(){
-  const list = document.getElementById('adminPaymentList');
-  if(!list) return;
-  const methods = getAdminMethods();
-  if(!methods.length){ list.innerHTML = '<p class="text-sm text-gray-500">No methods yet.</p>'; return; }
-  list.innerHTML = methods.map(m => `
-    <div class="flex flex-col md:flex-row gap-2 p-3 border rounded-xl">
-      <input value="${m.name}" onchange="updatePaymentMethod(${m.id}, 'name', this.value)" class="flex-1 border rounded-lg px-3 py-2 text-sm" placeholder="Name">
-      <input value="${m.link}" onchange="updatePaymentMethod(${m.id}, 'link', this.value)" class="flex-[2] border rounded-lg px-3 py-2 text-sm" placeholder="Link">
-      <div class="flex items-center gap-2">
-        <label class="flex items-center gap-1 text-xs whitespace-nowrap"><input type="checkbox" ${m.active?'checked':''} onchange="updatePaymentMethod(${m.id}, 'active', this.checked)"> Show</label>
-        <button onclick="deletePaymentMethod(${m.id})" class="text-red-500 text-sm px-2">Delete</button>
-      </div>
-    </div>
-  `).join('');
-}
-function addPaymentMethod(){
-  const name = document.getElementById('pmName').value.trim();
-  const link = document.getElementById('pmLink').value.trim();
-  if(!name || !link) return alert('Please enter both Name and Link');
-  const methods = getAdminMethods();
-  methods.push({ id: Date.now(), name, link, active: true });
-  saveAdminMethods(methods);
-  document.getElementById('pmName').value = '';
-  document.getElementById('pmLink').value = '';
-  renderAdminPaymentMethods();
-  alert('Added: ' + name);
-}
-function updatePaymentMethod(id, field, value){
-  const methods = getAdminMethods();
-  const m = methods.find(x=>x.id===id);
-  if(m) m[field]=value;
-  saveAdminMethods(methods);
-  renderAdminPaymentMethods();
-}
-function deletePaymentMethod(id){
-  if(!confirm('Delete this payment method?')) return;
-  saveAdminMethods(getAdminMethods().filter(x=>x.id!==id));
-  renderAdminPaymentMethods();
-}
-document.addEventListener('DOMContentLoaded', renderAdminPaymentMethods);
-</script>
 
 <!-- ======= MAIN WEBSITE ======= -->
 <div id="mainSite">
