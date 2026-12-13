@@ -177,25 +177,6 @@
     /* CTA Banner */
     .cta-banner { background:linear-gradient(135deg,#15803d 0%,#166534 100%); }
 
-    /* Floating donate */
-    #floatingDonate { transition:all 0.3s ease; }
-    #floatingDonate:hover { transform:scale(1.05); }
-
-    /* Back to top */
-    #backToTop { opacity:0; pointer-events:none; transition:opacity 0.3s, transform 0.3s; transform:translateY(10px); }
-    #backToTop.visible { opacity:1; pointer-events:all; transform:translateY(0); }
-
-    /* Nav active link */
-    .nav-link { position:relative; }
-    .nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:#4ade80; border-radius:1px; transition:width 0.3s; }
-    .nav-link.active::after, .nav-link:hover::after { width:100%; }
-
-    /* Card hover */
-    .hover-lift { transition:transform 0.25s ease, box-shadow 0.25s ease; }
-    .hover-lift:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.12); }
-
-    /* Progress bar */
-    #readingProgress { position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,#22c55e,#fbbf24); z-index:9999; width:0%; transition:width 0.1s linear; }
 
 <!-- ======= HIDDEN TAP ZONE (top-left, 5 taps) ======= -->
 <div id="tapZone" aria-hidden="true"></div>
