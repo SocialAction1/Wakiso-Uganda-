@@ -542,68 +542,7 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
-<script>
-function openDonation() {
-  var modal = document.getElementById('donationModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    modal.style.display = 'flex';
-    modal.style.visibility = 'visible';
-    modal.style.opacity = '1';
-    document.body.style.overflow = 'hidden';
-  } else {
-    alert('Modal NOT FOUND - ID is wrong');
-  }
-}
-function closeDonation() {
-  var modal = document.getElementById('donationModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    modal.style.display = 'none';
-    document.body.style.overflow = '';
-  }
-  if (window.location.hash === '#donate') {
-    history.replaceState(null, '', window.location.pathname);
-  }
-}
-window.closeDonation = closeDonation;
-window.openDonation = openDonation;
 
-function checkDonateHash() {
-  if (window.location.hash === '#donate') {
-    openDonation();
-  }
-}
-document.addEventListener('click', function(e) {
-  var modal = document.getElementById('donationModal');
-  if (!modal) return;
-  if (e.target === modal) { closeDonation(); return; }
-  var btn = e.target.closest ? e.target.closest('button') : null;
-  if (btn) {
-    var txt = (btn.innerText || btn.textContent || '').trim();
-    var onclickAttr = btn.getAttribute('onclick') || '';
-    if (txt.indexOf('×') !== -1 || onclickAttr.indexOf('closeDonation') !== -1) {
-      e.preventDefault();
-      closeDonation();
-    }
-  }
-});
-// Keep trying for 5 seconds - in case modal loads late
-var tries = 0;
-var checker = setInterval(function() {
-  tries++;
-  if (window.location.hash === '#donate') {
-    openDonation();
-  }
-  if (tries > 15) clearInterval(checker);
-}, 300);
-
-window.addEventListener('load', checkDonateHash);
-window.addEventListener('hashchange', checkDonateHash);
-checkDonateHash();
-</script>
 
 <script>
 function getPaymentMethods(){
