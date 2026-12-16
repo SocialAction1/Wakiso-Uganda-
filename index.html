@@ -542,7 +542,26 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
-
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+window.addEventListener('load', function() {
+  if (window.location.hash === '#donate') {
+    setTimeout(openDonation, 500);
+  }
+});
 <script>
 function getPaymentMethods(){
   try{
