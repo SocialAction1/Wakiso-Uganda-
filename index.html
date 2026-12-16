@@ -542,7 +542,77 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    document.body.style.overflow = 'hidden';
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  if (window.location.hash === '#donate') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+window.closeDonation = closeDonation;
+window.openDonation = openDonation;
 
+function checkDonateHash() {
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+}
+
+// X FIX - only this part changed
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  if (e.target === modal) { closeDonation(); return; }
+
+  // NEW: find the real button you tapped, even if X is an icon inside it
+  var btn = null;
+  if (e.target.closest) {
+    btn = e.target.closest('button');
+  }
+  if (btn) {
+    var btnTxt = (btn.textContent || '').trim();
+    var btnLabel = btn.getAttribute('aria-label') || '';
+    var btnOnclick = btn.getAttribute('onclick') || '';
+    // If button text is X, or button is the close button, close it
+    if (btnTxt === '×' || btnTxt === 'x' || btnTxt === 'X' || btnLabel.toLowerCase().indexOf('close') !== -1 || btnOnclick.indexOf('closeDonation') !== -1) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDonation();
+      return;
+    }
+  }
+});
+
+var tries = 0;
+var checker = setInterval(function() {
+  tries++;
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+  if (tries > 15) clearInterval(checker);
+}, 300);
+
+window.addEventListener('load', checkDonateHash);
+window.addEventListener('hashchange', checkDonateHash);
+checkDonateHash();
+</script>
 
 <script>
 function getPaymentMethods(){
