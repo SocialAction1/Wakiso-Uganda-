@@ -542,7 +542,56 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+  }
+  if (window.location.hash === '#donate') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+window.openDonation = openDonation;
+window.closeDonation = closeDonation;
 
+function checkDonateHash() {
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+}
+
+// Tap outside to close, and tap X to close
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  if (e.target === modal) closeDonation();
+});
+
+// Keep trying for 3 seconds in case modal loads late
+var n = 0;
+var t = setInterval(function() {
+  n++;
+  if (window.location.hash === '#donate') openDonation();
+  if (n > 10) clearInterval(t);
+}, 300);
+
+window.addEventListener('load', checkDonateHash);
+window.addEventListener('hashchange', checkDonateHash);
+checkDonateHash();
+</script>
 
 <script>
 function getPaymentMethods(){
