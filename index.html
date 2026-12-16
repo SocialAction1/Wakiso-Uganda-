@@ -542,7 +542,69 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    document.body.style.overflow = 'hidden';
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+    modal.style.visibility = 'hidden';
+    modal.style.opacity = '0';
+    document.body.style.overflow = '';
+  }
+  if (window.location.hash === '#donate') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+window.closeDonation = closeDonation;
+window.openDonation = openDonation;
 
+function checkDonateHash() {
+  if (window.location.hash === '#donate') {
+    setTimeout(openDonation, 800);
+  }
+}
+
+// Force X to work - checks the button AND anything inside it
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  if (e.target === modal) {
+    closeDonation();
+    return;
+  }
+  var btn = e.target.closest ? e.target.closest('button') : null;
+  if (btn) {
+    var txt = (btn.innerText || btn.textContent || '').trim();
+    var onclickAttr = btn.getAttribute('onclick') || '';
+    if (txt === '×' || txt === 'x' || txt === 'X' || txt.indexOf('×') !== -1 || onclickAttr.indexOf('closeDonation') !== -1) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDonation();
+      return;
+    }
+  }
+  // Also if you tapped directly on the × text itself
+  if (e.target.textContent && e.target.textContent.trim() === '×') {
+    closeDonation();
+  }
+});
+window.addEventListener('load', checkDonateHash);
+window.addEventListener('hashchange', checkDonateHash);
+checkDonateHash();
+</script>
 <script>
 function getPaymentMethods(){
   try{
