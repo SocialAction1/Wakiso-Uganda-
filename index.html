@@ -542,7 +542,74 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    document.body.style.overflow = 'hidden';
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  if (window.location.hash === '#donate') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+window.closeDonation = closeDonation;
+window.openDonation = openDonation;
 
+function checkDonateHash() {
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+}
+
+// X FIX - checks the element you tapped AND all its parents
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  if (e.target === modal) { closeDonation(); return; }
+
+  var el = e.target;
+  for (var i = 0; i < 5 && el; i++) {
+    var txt = (el.innerText || el.textContent || '').trim();
+    var onclickAttr = el.getAttribute ? (el.getAttribute('onclick') || '') : '';
+    var cls = el.className ? el.className.toString() : '';
+    var id = el.id || '';
+    if (txt === '×' || txt === 'x' || onclickAttr.indexOf('closeDonation') !== -1 || cls.toLowerCase().indexOf('close') !== -1 || id.toLowerCase().indexOf('close') !== -1) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDonation();
+      return;
+    }
+    el = el.parentElement;
+  }
+});
+
+var tries = 0;
+var checker = setInterval(function() {
+  tries++;
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+  if (tries > 15) clearInterval(checker);
+}, 300);
+
+window.addEventListener('load', checkDonateHash);
+window.addEventListener('hashchange', checkDonateHash);
+checkDonateHash();
+</script>
 
 <script>
 function getPaymentMethods(){
