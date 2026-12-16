@@ -542,7 +542,102 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    addCloseButton();
+    fixX();
+    hideAdmin();
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+  }
+  hideAdmin();
+  if (window.location.hash === '#donate') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+window.openDonation = openDonation;
+window.closeDonation = closeDonation;
 
+function hideAdmin() {
+  var all = document.querySelectorAll('[id*="admin"], [id*="Admin"]');
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].textContent.indexOf('Admin Access') !== -1) {
+      all[i].style.display = 'none';
+      all[i].classList.add('hidden');
+      all[i].classList.remove('flex');
+    }
+  }
+}
+
+// Fix your original X - find it inside donation modal and force it
+function fixX() {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  var all = modal.querySelectorAll('*');
+  for (var i = 0; i < all.length; i++) {
+    var el = all[i];
+    var txt = (el.textContent || '').trim();
+    if (txt === '×' && el.children.length === 0) {
+      el.style.pointerEvents = 'auto';
+      el.style.cursor = 'pointer';
+      el.style.padding = '10px';
+      el.onclick = function(e) { e.preventDefault(); e.stopPropagation(); closeDonation(); };
+    }
+  }
+}
+
+// BIG button at bottom - easy, one quick tap
+function addCloseButton() {
+  if (document.getElementById('easyCloseBtn')) return;
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  var btn = document.createElement('button');
+  btn.id = 'easyCloseBtn';
+  btn.textContent = 'Close - Back to Website';
+  btn.style.cssText = 'display:block;width:90%;margin:15px auto 5px auto;background:#111827;color:#fff;border:none;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;';
+  btn.onclick = function(e) { e.preventDefault(); closeDonation(); };
+  var box = modal.querySelector('div');
+  if (box) box.appendChild(btn);
+  else modal.appendChild(btn);
+}
+
+function checkDonateHash() {
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+}
+
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  if (e.target === modal) closeDonation();
+});
+
+var n = 0;
+var t = setInterval(function() {
+  n++;
+  hideAdmin();
+  if (window.location.hash === '#donate') openDonation();
+  if (n > 10) clearInterval(t);
+}, 300);
+
+window.addEventListener('load', checkDonateHash);
+window.addEventListener('hashchange', checkDonateHash);
+checkDonateHash();
+</script>
 
 <script>
 function getPaymentMethods(){
