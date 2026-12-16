@@ -542,7 +542,111 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
+<script>
+function openDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    addTopCloseButton();
+    hideAdmin();
+  }
+}
+function closeDonation() {
+  var modal = document.getElementById('donationModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+  }
+  hideAdmin();
+  if (window.location.hash === '#donate') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+window.openDonation = openDonation;
+window.closeDonation = closeDonation;
 
+function hideAdmin() {
+  var old = document.getElementById('easyCloseBtn');
+  if (old) old.remove();
+  var all = document.querySelectorAll('[id*="admin"], [id*="Admin"]');
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].textContent.indexOf('Admin Access') !== -1) {
+      all[i].style.display = 'none';
+      all[i].classList.add('hidden');
+      all[i].classList.remove('flex');
+    }
+  }
+}
+
+// TOP BUTTON - works by itself, no function needed
+function addTopCloseButton() {
+  if (document.getElementById('topCloseBtn')) return;
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  var btn = document.createElement('button');
+  btn.id = 'topCloseBtn';
+  btn.type = 'button';
+  btn.textContent = '← Back to Website';
+  btn.style.cssText = 'display:block;width:100%;background:#111827;color:#fff;border:none;padding:16px;border-radius:12px 12px 0 0;font-size:16px;font-weight:bold;cursor:pointer;position:sticky;top:0;z-index:10000;';
+  // Direct hide - does NOT depend on closeDonation()
+  btn.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var m = document.getElementById('donationModal');
+    if (m) {
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      m.style.display = 'none';
+      m.style.visibility = 'hidden';
+      m.style.opacity = '0';
+    }
+    document.body.style.overflow = '';
+    if (window.location.hash === '#donate') {
+      history.replaceState(null, '', window.location.pathname);
+    }
+    return false;
+  };
+  var box = modal.querySelector('div');
+  if (box) {
+    box.insertBefore(btn, box.firstChild);
+  } else {
+    modal.insertBefore(btn, modal.firstChild);
+  }
+}
+
+function checkDonateHash() {
+  if (window.location.hash === '#donate') {
+    openDonation();
+  }
+}
+
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('donationModal');
+  if (!modal) return;
+  if (e.target === modal) closeDonation();
+  if (e.target.id === 'topCloseBtn') {
+    e.preventDefault();
+    closeDonation();
+  }
+});
+
+var n = 0;
+var t = setInterval(function() {
+  n++;
+  hideAdmin();
+  if (window.location.hash === '#donate') openDonation();
+  if (n > 10) clearInterval(t);
+}, 300);
+
+window.addEventListener('load', checkDonateHash);
+window.addEventListener('hashchange', checkDonateHash);
+checkDonateHash();
+</script>
 
 <script>
 function getPaymentMethods(){
