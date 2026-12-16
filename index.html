@@ -542,57 +542,7 @@ function savePaymentMethod(){
     <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
   </div>
 </div>
-<script>
-function openDonation() {
-  var modal = document.getElementById('donationModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    modal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-  }
-}
-function closeDonation() {
-  var modal = document.getElementById('donationModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    modal.style.display = 'none';
-    modal.style.visibility = 'hidden';
-    document.body.style.overflow = '';
-  }
-  if (window.location.hash === '#donate') {
-    history.replaceState(null, '', window.location.pathname);
-  }
-}
-function checkDonateHash() {
-  if (window.location.hash === '#donate') {
-    setTimeout(openDonation, 800);
-  }
-}
-// Force X to work - even if old code overrides it
-document.addEventListener('click', function(e) {
-  var modal = document.getElementById('donationModal');
-  if (!modal) return;
-  // 1. Tapped outside white box
-  if (e.target === modal) {
-    closeDonation();
-    return;
-  }
-  // 2. Tapped X button (the × character)
-  if (e.target.innerText && e.target.innerText.trim() === '×') {
-    closeDonation();
-    return;
-  }
-  // 3. Tapped any button that says closeDonation in its onclick
-  if (e.target.getAttribute && e.target.getAttribute('onclick') && e.target.getAttribute('onclick').includes('closeDonation')) {
-    closeDonation();
-  }
-});
-window.addEventListener('load', checkDonateHash);
-window.addEventListener('hashchange', checkDonateHash);
-checkDonateHash();
-</script>
+
 <script>
 function getPaymentMethods(){
   try{
