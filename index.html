@@ -757,75 +757,7 @@ document.getElementById('donationModal')?.addEventListener('click', e=>{
   if(e.target.id === 'donationModal') closeDonation();
 });
 
-// *** NEW - AUTO OPEN DONATE WHEN LINK HAS ?donate=1 OR #donate ***
-window.addEventListener('load', function(){
-  if(window.location.href.indexOf('donate=1') > -1 || window.location.hash === '#donate'){
-    setTimeout(function(){
-      if(typeof openDonation === 'function') openDonation();
-    }, 800);
-  }
-});
-</script>
-function getPaymentMethods(){
-  try{
-    var saved = localStorage.getItem('sau_payment_methods');
-    if(saved){
-      var arr = JSON.parse(saved);
-      if(arr && arr.length) return arr;
-    }
-  }catch(e){}
-  return [
-    { id: 1, name: 'PayPal', link: 'https://www.paypal.com/ncp/payment/TS5LCGP5C9F6W', active: true },
-    { id: 2, name: 'Stripe - Card Payment', link: 'https://buy.stripe.com/8x214o2awd8l8ym7PhfjG00', active: true }
-  ];
-}
-var selectedCause = 'Child Protection & Education';
-var selectedMethod = null;
-function renderDonationMethods(){
-  var methods = getPaymentMethods().filter(function(m){ return m.active; });
-  var list = document.getElementById('paymentMethodsList');
-  if(!methods.length){
-    list.innerHTML = '<p class="text-sm text-center text-gray-500 py-3">No payment methods yet.</p>';
-    selectedMethod = null;
-    document.getElementById('donateBtnText').textContent = 'Donate Now';
-    return;
-  }
-  if(!selectedMethod) selectedMethod = methods[0];
-  var html = '';
-  for(var i=0;i<methods.length;i++){
-    var m = methods[i];
-    var isSel = (selectedMethod.id === m.id);
-    html += '<button type="button" onclick="selectPaymentMethod('+m.id+')" class="w-full flex items-center gap-4 p-4 border-2 '+(isSel?'border-primary-500 bg-primary-50':'border-gray-200')+' rounded-xl text-left"><div><p class="font-semibold text-gray-800 text-sm">'+m.name+'</p><p class="text-xs text-gray-500">Click to select</p></div></button>';
-  }
-  list.innerHTML = html;
-  document.getElementById('donateBtnText').textContent = 'Donate via ' + selectedMethod.name;
-}
-function selectPaymentMethod(id){
-  var all = getPaymentMethods();
-  for(var i=0;i<all.length;i++){ if(all[i].id===id) selectedMethod = all[i]; }
-  renderDonationMethods();
-}
-function goToPayment(){
-  if(!selectedMethod) selectedMethod = getPaymentMethods()[0];
-  if(!selectedMethod) return alert('No payment link set');
-  window.open(selectedMethod.link, '_blank');
-}
-function openDonation(){
-  renderDonationMethods();
-  var m = document.getElementById('donationModal');
-  m.classList.remove('hidden'); m.classList.add('flex');
-}
-function closeDonation(){
-  var m = document.getElementById('donationModal');
-  m.classList.add('hidden'); m.classList.remove('flex');
-}
-document.querySelectorAll('.cause-btn').forEach(function(b){
-  b.onclick = function(){
-    selectedCause = b.getAttribute('data-cause');
-    document.querySelectorAll('.cause-btn').forEach(function(x){ x.classList.remove('border-primary-500','bg-primary-50'); x.classList.add('border-gray-200'); });
-    b.classList.add('border-primary-500','bg-primary-50'); b.classList.remove('border-gray-200');
-  };
-});
+
 document.getElementById('donationModal').addEventListener('click', function(e){
   if(e.target.id === 'donationModal') closeDonation();
 });
