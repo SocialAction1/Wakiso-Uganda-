@@ -486,7 +486,48 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var SUPABASE_URL = "https://jzoxvtlkefxsjbeyhjba.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_ojOrPSyIgWPQvvxJdw3h-w_OmfLfSwm";
+  var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  function setMsg(text, color){
+    try { var el = document.getElementById('pmSavedMsg'); if(el){ el.textContent = text; el.style.color = color; } } catch(e){}
+  }
+  function showMethods(methods){
+    try { if(typeof window.renderPaymentMethods === 'function') window.renderPaymentMethods(methods); if(typeof window.updateDonateButtons === 'function') window.updateDonateButtons(methods); } catch(e){}
+  }
+
+  window.savePaymentMethod = async function(){
+    try {
+      var nameEl = document.getElementById('pmName'); var linkEl = document.getElementById('pmLink');
+      if(!nameEl || !linkEl){ alert('Form not found, reload page'); return; }
+      var name = nameEl.value ? nameEl.value.trim() : ''; var link = linkEl.value ? linkEl.value.trim() : '';
+      if(!name){ alert('Please type Payment Method Name'); return; }
+      if(!link){ alert('Please paste Payment Link'); return; }
+      var data = [{ id: 1, name: name, link: link, active: true }];
+      try { localStorage.setItem('sau_payment_methods', JSON.stringify(data)); } catch(e){}
+
+      var res = await supabaseClient.from('site_settings').upsert({ key: 'sau_payment_methods', value: data }, { onConflict: 'key' });
+      if(res.error) throw res.error;
+      setMsg('✓ Saved globally: ' + name + ' - All users will now see it', 'green');
+      alert('Saved globally: ' + name);
+    } catch(err){ alert('Could not save to Supabase: ' + err.message + '. Saved locally only.'); }
+  };
+
+  window.loadPaymentMethods = async function(){
+    try {
+      var res = await supabaseClient.from('site_settings').select('value').eq('key', 'sau_payment_methods').maybeSingle();
+      if(res.data && res.data.value){ try { localStorage.setItem('sau_payment_methods', JSON.stringify(res.data.value)); } catch(e){} showMethods(res.data.value); }
+      else { try { var local = localStorage.getItem('sau_payment_methods'); if(local){ showMethods(JSON.parse(local)); } } catch(e){} }
+    } catch(e){ console.log('Load skipped:', e); }
+  };
+
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', window.loadPaymentMethods); } else { window.loadPaymentMethods(); }
+})();
+</script>
 <div id="donationModal" class="fixed inset-0 z-[9980] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Donate to Social Action Uganda">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between mb-2">
