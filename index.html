@@ -486,49 +486,7 @@
   </div>
 </div>
 
-<script>
-(function(){
-  var SUPABASE_URL = "https://jzoxvtlkefxsjbeyhjba.supabase.co";
-  var SUPABASE_KEY = "sb_publishable_ojOrPSyIgWPQvvxJdw3h-w_OmfLfSwm";
-  var IS_SUPABASE_READY = (SUPABASE_URL !== "PASTE_HERE" && SUPABASE_KEY !== "PASTE_HERE" && SUPABASE_URL.indexOf("http") === 0);
-  function setMsg(text, color){
-    try { var el = document.getElementById('pmSavedMsg'); if(el){ el.textContent = text; el.style.color = color; } } catch(e){}
-  }
-  function showMethods(methods){
-    try { if(typeof window.renderPaymentMethods === 'function') window.renderPaymentMethods(methods); if(typeof window.updateDonateButtons === 'function') window.updateDonateButtons(methods); } catch(e){}
-  }
-  window.savePaymentMethod = function(){
-    try {
-      var nameEl = document.getElementById('pmName'); var linkEl = document.getElementById('pmLink');
-      if(!nameEl || !linkEl){ alert('Form not found, reload page'); return; }
-      var name = nameEl.value ? nameEl.value.trim() : ''; var link = linkEl.value ? linkEl.value.trim() : '';
-      if(!name){ alert('Please type Payment Method Name'); return; }
-      if(!link){ alert('Please paste Payment Link'); return; }
-      var data = [{ id: 1, name: name, link: link, active: true }];
-      try { localStorage.setItem('sau_payment_methods', JSON.stringify(data)); } catch(e){}
-      if(!IS_SUPABASE_READY){ setMsg('✓ Saved locally: ' + name + ' - Now create Supabase to make it global', 'orange'); alert('Saved locally. Now create Supabase to make it global.'); return; }
-      fetch(SUPABASE_URL + "/rest/v1/site_settings?on_conflict=key", {
-        method: "POST",
-        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
-        body: JSON.stringify({ key: "sau_payment_methods", value: data })
-      }).then(function(res){ if(!res.ok) throw new Error("Save failed: " + res.status); setMsg('✓ Saved globally: ' + name + ' - All users will now see it', 'green'); alert('Saved globally: ' + name); }).catch(function(err){ alert('Could not save to Supabase: ' + err.message + '. Saved locally only.'); });
-    } catch(err){ alert('Error: ' + err.message); }
-  };
-  window.loadPaymentMethods = function(){
-    try {
-      if(!IS_SUPABASE_READY){ try { var local = localStorage.getItem('sau_payment_methods'); if(local){ showMethods(JSON.parse(local)); } } catch(e){} return; }
-      fetch(SUPABASE_URL + "/rest/v1/site_settings?key=eq.sau_payment_methods&select=value", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
-      .then(function(r){ return r.json(); })
-      .then(function(rows){ if(rows && rows[0] && rows[0].value){ try { localStorage.setItem('sau_payment_methods', JSON.stringify(rows[0].value)); } catch(e){} showMethods(rows[0].value); } })
-      .catch(function(e){ console.log('Load skipped:', e); });
-    } catch(e){}
-  };
-  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', window.loadPaymentMethods); } else { window.loadPaymentMethods(); }
-})();
-</script>
-    
 
-<!-- ======= DONATION MODAL - REPLACE ALL - FINAL ======= -->
 <div id="donationModal" class="fixed inset-0 z-[9980] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Donate to Social Action Uganda">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between mb-2">
