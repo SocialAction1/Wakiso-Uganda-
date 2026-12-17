@@ -528,7 +528,156 @@
 </script>
 
 
+<!-- ======= DONATION MODAL - REPLACE ALL DONATION PART ======= -->
+<div id="donationModal" class="fixed inset-0 z-[9980] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Donate to Social Action Uganda">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-xl font-bold text-gray-900">Support Our Work</h2>
+      <button onclick="closeDonation()" class="text-gray-400 hover:text-gray-600 text-xl w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <p class="text-sm text-gray-500 mb-5">Choose what your donation supports. All funds go directly to community work in Wakiso District.</p>
 
+    <p class="font-semibold text-sm mb-2">1. What do you want to support?</p>
+    <div class="space-y-3 mb-6" id="causeList">
+      <button type="button" data-cause="Child Protection & Education" class="cause-btn w-full flex items-center gap-4 p-4 border-2 border-primary-500 bg-primary-50 rounded-xl text-left">
+        <div class="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center"><i class="fas fa-graduation-cap text-primary-600"></i></div>
+        <div><p class="font-semibold text-gray-800 text-sm">Child Protection & Education</p><p class="text-xs text-gray-500">40% of donations</p></div>
+      </button>
+      <button type="button" data-cause="Emergency Relief & Community" class="cause-btn w-full flex items-center gap-4 p-4 border-2 border-gray-200 rounded-xl text-left">
+        <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center"><i class="fas fa-utensils text-orange-500"></i></div>
+        <div><p class="font-semibold text-gray-800 text-sm">Emergency Relief & Community</p><p class="text-xs text-gray-500">30% of donations</p></div>
+      </button>
+      <button type="button" data-cause="Women Empowerment & Training" class="cause-btn w-full flex items-center gap-4 p-4 border-2 border-gray-200 rounded-xl text-left">
+        <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center"><i class="fas fa-female text-purple-500"></i></div>
+        <div><p class="font-semibold text-gray-800 text-sm">Women Empowerment & Training</p><p class="text-xs text-gray-500">20% of donations</p></div>
+      </button>
+      <button type="button" data-cause="Operations & Coordination" class="cause-btn w-full flex items-center gap-4 p-4 border-2 border-gray-200 rounded-xl text-left">
+        <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center"><i class="fas fa-cog text-gray-500"></i></div>
+        <div><p class="font-semibold text-gray-800 text-sm">Operations & Coordination</p><p class="text-xs text-gray-500">10% of donations</p></div>
+      </button>
+    </div>
+
+    <p class="font-semibold text-sm mb-2">2. How do you want to pay?</p>
+    <div id="paymentMethodsList" class="space-y-3 mb-6"><p class="text-xs text-gray-400">Loading payment methods...</p></div>
+
+    <button onclick="goToPayment()" class="block w-full bg-primary-600 hover:bg-primary-700 text-white text-center font-bold py-3.5 rounded-xl transition text-sm">
+      <i class="fas fa-heart mr-2"></i><span id="donateBtnText">Donate Now</span>
+    </button>
+    <p class="text-xs text-gray-400 text-center mt-3">100% goes to community work</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SUPABASE_URL = "https://jzoxvtlkefxsjbeyhjba.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp6b3h2dGxrZWZ4c2piZXloamJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODQ3ODQsImV4cCI6MjExMzA2MDc4NH0.8WhgSlC2UHyjOv8WOFliUHpZTojiXjOBSzmtAX3fNCs";
+  var selectedCause = 'Child Protection & Education';
+  var selectedMethod = null;
+  var allMethods = [];
+
+  function getPaymentMethods(){
+    try{
+      var saved = localStorage.getItem('sau_payment_methods');
+      if(saved){ var arr = JSON.parse(saved); if(arr && arr.length) return arr; }
+    }catch(e){}
+    return allMethods;
+  }
+  function savePaymentMethods(m){ try{ localStorage.setItem('sau_payment_methods', JSON.stringify(m)); }catch(e){} }
+
+  function hideAdmin(){
+    var old = document.getElementById('easyCloseBtn');
+    if(old) old.remove();
+    var all = document.querySelectorAll('[id*="admin"], [id*="Admin"]');
+    for(var i=0;i<all.length;i++){
+      if(all[i].textContent.indexOf('Admin Access') !== -1){
+        all[i].style.display='none'; all[i].classList.add('hidden'); all[i].classList.remove('flex');
+      }
+    }
+  }
+  function addTopCloseButton(){
+    if(document.getElementById('topCloseBtn')) return;
+    var modal = document.getElementById('donationModal');
+    if(!modal) return;
+    var btn = document.createElement('button');
+    btn.id='topCloseBtn'; btn.type='button'; btn.textContent='← Back to Website';
+    btn.style.cssText='display:block;width:100%;background:#111827;color:#fff;border:none;padding:16px;border-radius:12px 12px 0 0;font-size:16px;font-weight:bold;cursor:pointer;position:sticky;top:0;z-index:10000;';
+    btn.onclick=function(e){ e.preventDefault(); e.stopPropagation(); closeDonation(); return false; };
+    var box=modal.querySelector('div');
+    if(box){ box.insertBefore(btn, box.firstChild); } else { modal.insertBefore(btn, modal.firstChild); }
+  }
+  function renderDonationMethods(){
+    var methods = getPaymentMethods().filter(function(m){ return m.active !== false; });
+    allMethods = methods;
+    var list = document.getElementById('paymentMethodsList');
+    var btnText = document.getElementById('donateBtnText');
+    if(!list) return;
+    if(!methods.length){
+      list.innerHTML='<p class="text-sm text-center text-gray-500 py-3">No payment methods yet. Add one in Admin Panel.</p>';
+      selectedMethod=null; if(btnText) btnText.textContent='Donate Now'; return;
+    }
+    if(!selectedMethod) selectedMethod = methods[0];
+    else { var found=null; for(var k=0;k<methods.length;k++){ if(methods[k].id===selectedMethod.id) found=methods[k]; } if(found) selectedMethod=found; else selectedMethod=methods[0]; }
+    var html='';
+    for(var i=0;i<methods.length;i++){
+      var m=methods[i]; var isSel=(selectedMethod.id===m.id);
+      html+='<button type="button" onclick="selectPaymentMethod('+m.id+')" class="w-full flex items-center gap-4 p-4 border-2 '+(isSel?'border-primary-500 bg-primary-50':'border-gray-200')+' rounded-xl text-left"><div class="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center"><i class="fas fa-wallet text-primary-600"></i></div><div><p class="font-semibold text-gray-800 text-sm">'+m.name+'</p><p class="text-xs text-gray-500">Click to select</p></div><i class="fas '+(isSel?'fa-check-circle text-primary-600':'fa-circle text-gray-300')+' ml-auto"></i></button>';
+    }
+    list.innerHTML=html;
+    if(btnText) btnText.textContent='Donate via '+selectedMethod.name;
+  }
+  function loadFromSupabase(){
+    fetch(SUPABASE_URL+"/rest/v1/site_settings?key=eq.sau_payment_methods&select=value",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}})
+    .then(function(r){ return r.json(); })
+    .then(function(rows){ if(rows && rows[0] && rows[0].value && rows[0].value.length){ savePaymentMethods(rows[0].value); selectedMethod=null; renderDonationMethods(); } else if(rows && rows[0] && rows[0].value && !rows[0].value.length){ savePaymentMethods([]); selectedMethod=null; renderDonationMethods(); } })
+    .catch(function(e){ console.log('Donate load skipped', e); });
+  }
+  window.renderPaymentMethods=function(methods){ if(methods){ savePaymentMethods(methods); selectedMethod=null; renderDonationMethods(); } };
+  window.updateDonateButtons=window.renderPaymentMethods;
+  window.loadPaymentMethods=loadFromSupabase;
+
+  window.selectPaymentMethod=function(id){
+    var all=getPaymentMethods(); selectedMethod=all[0];
+    for(var i=0;i<all.length;i++){ if(all[i].id===id) selectedMethod=all[i]; }
+    renderDonationMethods();
+  };
+  window.goToPayment=function(){
+    if(!selectedMethod) selectedMethod=getPaymentMethods()[0];
+    if(!selectedMethod) return alert('No payment method set in Admin Panel yet');
+    window.open(selectedMethod.link, '_blank');
+  };
+  window.openDonation=function(){
+    renderDonationMethods(); loadFromSupabase();
+    var m=document.getElementById('donationModal');
+    if(m){ m.classList.remove('hidden'); m.classList.add('flex'); m.style.display='flex'; m.style.visibility='visible'; m.style.opacity='1'; addTopCloseButton(); hideAdmin(); }
+  };
+  window.closeDonation=function(){
+    var m=document.getElementById('donationModal');
+    if(m){ m.classList.add('hidden'); m.classList.remove('flex'); m.style.display='none'; m.style.visibility='hidden'; m.style.opacity='0'; }
+    document.body.style.overflow='';
+    hideAdmin();
+    if(window.location.hash==='#donate'){ history.replaceState(null,'',window.location.pathname); }
+  };
+  function checkDonateHash(){ if(window.location.hash==='#donate'){ window.openDonation(); } }
+
+  document.addEventListener('click', function(e){
+    var modal=document.getElementById('donationModal');
+    if(modal && e.target===modal) window.closeDonation();
+    if(e.target && e.target.id==='topCloseBtn'){ e.preventDefault(); window.closeDonation(); }
+    var btn=e.target.closest ? e.target.closest('.cause-btn') : null;
+    if(btn){
+      selectedCause=btn.getAttribute('data-cause');
+      document.querySelectorAll('.cause-btn').forEach(function(x){ x.classList.remove('border-primary-500','bg-primary-50'); x.classList.add('border-gray-200'); });
+      btn.classList.add('border-primary-500','bg-primary-50'); btn.classList.remove('border-gray-200');
+    }
+  });
+  var n=0;
+  var t=setInterval(function(){ n++; hideAdmin(); if(window.location.hash==='#donate') window.openDonation(); if(n>10) clearInterval(t); },300);
+  window.addEventListener('load', checkDonateHash);
+  window.addEventListener('hashchange', checkDonateHash);
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ renderDonationMethods(); loadFromSupabase(); }); } else { renderDonationMethods(); loadFromSupabase(); }
+  checkDonateHash();
+})();
+</script>
 
 <!-- ======= MAIN WEBSITE ======= -->
 <div id="mainSite">
